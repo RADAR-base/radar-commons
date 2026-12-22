@@ -18,6 +18,7 @@ rootProject.name = "radar-commons"
 include(":radar-commons")
 include(":radar-commons-server")
 include(":radar-commons-kotlin")
+include(":radar-commons-keto")
 include(":radar-commons-testing")
 
 pluginManagement {

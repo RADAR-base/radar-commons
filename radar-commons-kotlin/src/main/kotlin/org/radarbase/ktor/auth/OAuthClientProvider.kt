@@ -8,14 +8,12 @@ import io.ktor.client.plugins.auth.providers.BearerAuthConfig
 import io.ktor.client.plugins.auth.providers.BearerAuthProvider
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.accept
-import io.ktor.client.request.forms.submitForm
 import io.ktor.client.request.headers
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.Parameters
 import io.ktor.http.auth.AuthScheme
 import io.ktor.http.auth.HttpAuthHeader
 import io.ktor.http.isSuccess
@@ -50,16 +48,7 @@ fun Auth.clientCredentials(
             }
         }
         requestToken {
-            val response = client.submitForm(
-                url = authConfig.tokenUrl,
-                formParameters = Parameters.build {
-                    append("grant_type", "client_credentials")
-                    append("client_id", authConfig.clientId)
-                    append("client_secret", authConfig.clientSecret)
-                    authConfig.scope?.let { append("scope", it) }
-                    authConfig.audience?.let { append("audience", it) }
-                },
-            ) {
+            val response = client.submitClientCredentials(authConfig) {
                 accept(ContentType.Application.Json)
                 markAsRequestTokenRequest()
             }

@@ -88,6 +88,15 @@ To test your backend with a MockProducer, copy `testing/mock.yml.template` to `t
 
 to send data to your backend.
 
+For checking and writing permissions in [Ory Keto](https://www.ory.sh/keto/), use `radar-commons-keto`
+(`KetoReadClient` and `KetoWriteClient`, on the JDK HTTP client):
+
+```gradle
+dependencies {
+    implementation("org.radarbase:radar-commons-keto:1.3.0")
+}
+```
+
 To use the RADAR Gradle plugins, see the README of the `radar-commons-gradle` directory.
 
 ## Contributing
