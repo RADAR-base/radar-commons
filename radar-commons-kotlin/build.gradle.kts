@@ -17,6 +17,7 @@ dependencies {
 
     // Testing
     testImplementation(libs.hamcrest)
+    testImplementation(libs.ktor.client.cio)
     testImplementation(libs.kotlinx.coroutines.test)
     testRuntimeOnly(libs.slf4j.simple)
 }
