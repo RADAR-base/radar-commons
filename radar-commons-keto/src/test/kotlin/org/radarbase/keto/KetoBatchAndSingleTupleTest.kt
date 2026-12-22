@@ -90,11 +90,13 @@ internal class KetoBatchAndSingleTupleTest {
     }
 
     @Test
-    fun delete_treats_404_as_success_but_put_does_not() = runBlocking {
+    fun delete_and_put_fail_on_404() = runBlocking {
+        // Keto answers 204 when deleting a tuple that is already gone (see KetoFilterAndSingleTupleRealTest),
+        // so a 404 means the request never reached Keto's admin API: a revocation must not pass silently.
         val tuple = RelationTuple(KetoObject(Ns.PROJECT, "p"), "admins", subjectId = "u")
         val write = KetoWriteClient(base)
         handler = { it.sendResponseHeaders(404, -1) }
-        write.delete(tuple)
+        assertThrows<KetoException> { runBlocking { write.delete(tuple) } }
         assertThrows<KetoException> { runBlocking { write.put(tuple) } }
         handler = { it.sendResponseHeaders(500, -1) }
         assertThrows<KetoException> { runBlocking { write.delete(tuple) } }

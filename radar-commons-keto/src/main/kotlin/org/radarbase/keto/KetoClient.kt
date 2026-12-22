@@ -93,7 +93,6 @@ private suspend fun <T> HttpClient.keto(
     timeout: Duration,
     body: String? = null,
     /** A non-2xx status to treat as success. */
-    accept: Int? = null,
     parse: (String) -> T,
 ): T = try {
     val request = HttpRequest.newBuilder(URI.create(url)).timeout(timeout)
@@ -103,7 +102,7 @@ private suspend fun <T> HttpClient.keto(
     val response = withTimeoutOrNull(timeout.toMillis()) {
         sendAsync(request.build(), HttpResponse.BodyHandlers.ofString()).await()
     } ?: throw KetoException("Keto $what timed out")
-    if (response.statusCode() !in 200..299 && response.statusCode() != accept) throw KetoException("Keto $what failed with HTTP ${response.statusCode()}")
+    if (response.statusCode() !in 200..299) throw KetoException("Keto $what failed with HTTP ${response.statusCode()}")
     parse(response.body())
 } catch (ex: KetoException) {
     throw ex
@@ -335,7 +334,10 @@ class KetoWriteClient(
         httpClient.keto("put", "PUT", "$base/admin/relation-tuples", requestTimeout, tupleJson(tuple).toString()) { }
     }
 
-    /** Deletes exactly [tuple]; HTTP 404 counts as already deleted. */
+    /**
+     * Deletes exactly [tuple]. Keto answers 204 whether or not the tuple existed, so any other status,
+     * 404 included, is an error: it means the request did not reach Keto's admin API.
+     */
     suspend fun delete(tuple: RelationTuple) {
         // Every field is sent: Keto deletes all tuples that match the filters given.
         val subject = tuple.subjectId?.let { listOf("subject_id" to it) }
@@ -352,7 +354,6 @@ class KetoWriteClient(
             "DELETE",
             "$base/admin/relation-tuples" + query(*params.toTypedArray()),
             requestTimeout,
-            accept = 404,
         ) { }
     }
 
